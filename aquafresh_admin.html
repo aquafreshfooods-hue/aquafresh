@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquaFresh Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#075E54;
+  --green2:#128C7E;
+  --wa:#25D366;
+  --red:#dc2626;
+  --amber:#d97706;
+  --blue:#2563eb;
+  --bg:#f0f4f8;
+  --white:#ffffff;
+  --card:#ffffff;
+  --text:#1a1a1a;
+  --muted:#6b7280;
+  --border:#e5e7eb;
+  --radius:12px;
+  --radius-sm:8px;
+  --shadow:0 1px 4px rgba(0,0,0,0.08);
+  --shadow-lg:0 4px 20px rgba(0,0,0,0.12);
+}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ===== LAYOUT ===== */
+.topbar{
+  background:var(--green);
+  padding:0 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:60px;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 8px rgba(0,0,0,0.2);
+}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.logo{font-size:22px}
+.topbar h1{font-size:17px;font-weight:600;color:#fff}
+.topbar p{font-size:11px;color:#a8f0c6}
+.topbar-right{display:flex;gap:10px}
+
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 60px}
+
+/* ===== TABS ===== */
+.tabs{display:flex;gap:4px;background:var(--white);border-radius:var(--radius);padding:6px;box-shadow:var(--shadow);margin-bottom:24px;overflow-x:auto}
+.tab{
+  flex:1;min-width:100px;
+  padding:10px 16px;
+  border:none;
+  background:none;
+  border-radius:var(--radius-sm);
+  font-size:13px;font-weight:500;
+  font-family:'Poppins',sans-serif;
+  color:var(--muted);
+  cursor:pointer;
+  transition:all 0.2s;
+  white-space:nowrap;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.tab.active{background:var(--green);color:#fff;box-shadow:0 2px 6px rgba(7,94,84,0.3)}
+.tab:hover:not(.active){background:var(--bg);color:var(--text)}
+
+/* ===== CARDS ===== */
+.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+.card-head{
+  padding:16px 20px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-title{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card-body{padding:20px}
+
+/* ===== BUTTONS ===== */
+.btn{
+  padding:9px 18px;
+  border-radius:var(--radius-sm);
+  font-size:13px;font-weight:500;
+  font-family:'Poppins',sans-serif;
+  cursor:pointer;border:none;
+  transition:all 0.15s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:var(--green);color:#fff}
+.btn-primary:hover{background:var(--green2)}
+.btn-wa{background:var(--wa);color:#fff;font-size:14px;padding:12px 24px}
+.btn-wa:hover{background:#22c55e}
+.btn-danger{background:#fee2e2;color:var(--red)}
+.btn-danger:hover{background:#fecaca}
+.btn-ghost{background:var(--bg);color:var(--muted)}
+.btn-ghost:hover{background:var(--border)}
+.btn-amber{background:#fef3c7;color:var(--amber)}
+.btn-amber:hover{background:#fde68a}
+.btn-sm{padding:6px 12px;font-size:12px}
+
+/* ===== FORM FIELDS ===== */
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.field textarea{
+  width:100%;padding:9px 12px;
+  border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  font-size:14px;font-family:'Poppins',sans-serif;
+  color:var(--text);background:#fff;
+  transition:border-color 0.2s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:var(--green2);
+  box-shadow:0 0 0 3px rgba(18,140,126,0.1);
+}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+
+/* ===== PRODUCT TABLE ===== */
+.prod-table{width:100%;border-collapse:collapse}
+.prod-table th{
+  text-align:left;padding:10px 12px;
+  font-size:11px;font-weight:600;
+  color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;
+  border-bottom:1.5px solid var(--border);
+  background:var(--bg);
+}
+.prod-table td{padding:10px 12px;font-size:13px;border-bottom:1px solid var(--border)}
+.prod-table tr:last-child td{border-bottom:none}
+.prod-table tr:hover td{background:#f9fafb}
+.price-input{
+  width:90px;padding:6px 10px;
+  border:1.5px solid var(--border);border-radius:6px;
+  font-size:13px;font-family:'Poppins',sans-serif;
+  text-align:right;
+}
+.price-input:focus{outline:none;border-color:var(--green2)}
+.cat-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 10px;border-radius:100px;
+  font-size:11px;font-weight:500;
+}
+.cat-fish{background:#e0f7f4;color:#075E54}
+.cat-prawn{background:#fef3c7;color:#92400e}
+.cat-crab{background:#fee2e2;color:#991b1b}
+.cat-other{background:#ede9fe;color:#5b21b6}
+
+/* ===== CATEGORY SECTIONS ===== */
+.cat-section{margin-bottom:20px}
+.cat-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;
+  background:var(--bg);
+  border-radius:var(--radius-sm);
+  margin-bottom:8px;
+  cursor:pointer;
+}
+.cat-header-left{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
+.cat-count{
+  background:var(--green);color:#fff;
+  font-size:11px;padding:2px 8px;border-radius:100px;font-weight:500;
+}
+
+/* ===== ADD PRODUCT FORM ===== */
+.add-form{
+  background:#f0fdf9;border:1.5px dashed #9ac8c4;
+  border-radius:var(--radius-sm);padding:16px;
+  margin-top:12px;
+}
+.add-form-title{font-size:13px;font-weight:600;color:var(--green);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+
+/* ===== SETTINGS ===== */
+.setting-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 0;border-bottom:1px solid var(--border);
+}
+.setting-row:last-child{border-bottom:none}
+.setting-info label{font-size:14px;font-weight:500;display:block}
+.setting-info p{font-size:12px;color:var(--muted);margin-top:2px}
+.toggle-sw{
+  position:relative;width:44px;height:24px;
+  background:var(--border);border-radius:100px;
+  cursor:pointer;transition:background 0.2s;
+  flex-shrink:0;border:none;
+}
+.toggle-sw.on{background:var(--wa)}
+.toggle-sw::after{
+  content:'';position:absolute;top:3px;left:3px;
+  width:18px;height:18px;border-radius:50%;background:#fff;
+  transition:transform 0.2s;
+}
+.toggle-sw.on::after{transform:translateX(20px)}
+
+/* ===== DELIVERY SLOTS ===== */
+.slot-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 12px;border-radius:100px;
+  background:var(--bg);border:1.5px solid var(--border);
+  font-size:13px;margin:4px;
+}
+.slot-chip .del{
+  background:none;border:none;color:var(--red);
+  cursor:pointer;font-size:14px;line-height:1;padding:0;
+}
+.slots-wrap{margin:8px 0}
+
+/* ===== PREVIEW ===== */
+.preview-box{
+  background:#ECE5DD;border-radius:var(--radius);padding:16px;
+  font-size:13px;line-height:1.8;white-space:pre-wrap;
+  border:1.5px solid var(--border);max-height:300px;overflow-y:auto;
+}
+.preview-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px}
+
+/* ===== TOAST ===== */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#1a1a1a;color:#fff;padding:12px 24px;border-radius:100px;
+  font-size:13px;white-space:nowrap;opacity:0;transition:all 0.3s;z-index:999;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== EXPORT BTN ===== */
+.export-bar{
+  background:var(--white);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;
+}
+.export-bar p{font-size:13px;color:var(--muted)}
+.export-bar strong{display:block;font-size:15px;color:var(--text);margin-bottom:2px}
+
+/* stats row */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.stat-card{background:var(--white);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);text-align:center}
+.stat-num{font-size:28px;font-weight:700;color:var(--green)}
+.stat-label{font-size:12px;color:var(--muted);margin-top:4px}
+
+.section-hidden{display:none}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="logo">🐟</span>
+    <div>
+      <h1>AquaFresh Admin Panel</h1>
+      <p>Order Form Manager — Veraval</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-wa" onclick="exportForm()">⬇️ Form Download</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-products">0</div>
+      <div class="stat-label">Total Products</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-cats">4</div>
+      <div class="stat-label">Categories</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-slots">0</div>
+      <div class="stat-label">Delivery Slots</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('products',this)">🛒 Products</button>
+    <button class="tab" onclick="showTab('settings',this)">⚙️ Settings</button>
+    <button class="tab" onclick="showTab('delivery',this)">🚚 Delivery</button>
+    <button class="tab" onclick="showTab('preview',this)">👁️ Preview</button>
+  </div>
+
+  <!-- ========== PRODUCTS TAB ========== -->
+  <div id="tab-products">
+    <div class="export-bar">
+      <div>
+        <strong>Products Manage કરો</strong>
+        <p>Products add, edit, delete કરો. Price બદલ્યા પછી Form Download કરો.</p>
+      </div>
+      <button class="btn btn-primary" onclick="showAddForm()">➕ New Product</button>
+    </div>
+
+    <!-- Add Product Form -->
+    <div class="card" id="add-form-card" style="display:none">
+      <div class="card-head">
+        <span class="card-title">➕ નવો Product ઉમેરો</span>
+        <button class="btn btn-ghost btn-sm" onclick="hideAddForm()">✕ Cancel</button>
+      </div>
+      <div class="card-body">
+        <div class="row3">
+          <div class="field">
+            <label>Category</label>
+            <select id="new-cat">
+              <option value="fish">🐟 Fish (માછલી)</option>
+              <option value="prawn">🍤 Prawns (ઝીંગા)</option>
+              <option value="crab">🦀 Crabs (કાંકડો)</option>
+              <option value="other">🦑 Other Seafood</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Product Name (Gujarati/English)</label>
+            <input type="text" id="new-name" placeholder="e.g. Pomfret White (સફેદ પાપલેટ)">
+          </div>
+          <div class="field">
+            <label>Price (₹/kg)</label>
+            <input type="number" id="new-price" placeholder="500" min="1" max="9999">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addProduct()">✅ Product ઉમેરો</button>
+      </div>
+    </div>
+
+    <!-- Products by Category -->
+    <div id="products-area"></div>
+  </div>
+
+  <!-- ========== SETTINGS TAB ========== -->
+  <div id="tab-settings" class="section-hidden">
+    <div class="card">
+      <div class="card-head"><span class="card-title">📱 Business Settings</span></div>
+      <div class="card-body">
+        <div class="field">
+          <label>Business Name</label>
+          <input type="text" id="biz-name" value="AquaFresh Sea Foods">
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>WhatsApp Number (10 digit)</label>
+            <input type="tel" id="wa-number" placeholder="9876543210" maxlength="10">
+          </div>
+          <div class="field">
+            <label>Location / City</label>
+            <input type="text" id="biz-city" value="Veraval, Gujarat">
+          </div>
+        </div>
+        <div class="field">
+          <label>Welcome Message (Customer ને form ખોલ્યા પર દેખાય)</label>
+          <textarea id="welcome-msg" rows="3">🙏 નમસ્તે! AquaFresh Sea Foods માં આપનું સ્વાગત છે!
+
+નીચે form ભરો અને "WhatsApp Order મોકલો" button દબાવો!</textarea>
+        </div>
+        <button class="btn btn-primary" onclick="saveSettings()">💾 Settings Save કરો</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">💰 Charges Settings</span></div>
+      <div class="card-body">
+        <div class="row2">
+          <div class="field">
+            <label>Cleaning Charge (₹ per kg)</label>
+            <input type="number" id="clean-charge" value="30" min="0">
+          </div>
+          <div class="field">
+            <label>Fillet (Boneless) Extra Charge (₹ per kg)</label>
+            <input type="number" id="fillet-charge" value="80" min="0">
+          </div>
+        </div>
+        <div class="field">
+          <label>Delivery Charge (₹ flat, 0 = Free)</label>
+          <input type="number" id="delivery-charge" value="0" min="0">
+        </div>
+        <button class="btn btn-primary" onclick="saveCharges()">💾 Charges Save કરો</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">🔧 Form Options</span></div>
+      <div class="card-body">
+        <div class="setting-row">
+          <div class="setting-info">
+            <label>Cleaning Option બતાવો</label>
+            <p>Customer ને cleaning yes/no choose કરવાનો option</p>
+          </div>
+          <button class="toggle-sw on" id="tog-clean" onclick="toggleSw(this)"></button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <label>Cut Type Option બતાવો</label>
+            <p>Whole / Curry Cut / Fillet option</p>
+          </div>
+          <button class="toggle-sw on" id="tog-cut" onclick="toggleSw(this)"></button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <label>UPI Payment Option</label>
+            <p>COD ની સાથે UPI option પણ દેખાય</p>
+          </div>
+          <button class="toggle-sw on" id="tog-upi" onclick="toggleSw(this)"></button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <label>Special Instructions Field</label>
+            <p>Customer extra note લખી શકે</p>
+          </div>
+          <button class="toggle-sw on" id="tog-note" onclick="toggleSw(this)"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== DELIVERY TAB ========== -->
+  <div id="tab-delivery" class="section-hidden">
+    <div class="card">
+      <div class="card-head"><span class="card-title">⏰ Delivery Time Slots</span></div>
+      <div class="card-body">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Customer ને form માં delivery time choose કરવા dropdown options. ✕ click કરી remove કરો.</p>
+        <div class="slots-wrap" id="slots-wrap"></div>
+        <div class="row2" style="margin-top:12px">
+          <div class="field">
+            <label>નવો Time Slot ઉમેરો</label>
+            <input type="text" id="new-slot" placeholder="e.g. સવારે 7–9">
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end">
+            <button class="btn btn-primary" style="width:100%" onclick="addSlot()">➕ Slot ઉમેરો</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">📦 Quantity Options</span></div>
+      <div class="card-body">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Form માં customer ક્યા quantity choose કરી શકે:</p>
+        <div id="qty-opts-wrap"></div>
+        <div class="row2" style="margin-top:12px">
+          <div class="field">
+            <label>નવો Quantity Option (grams)</label>
+            <input type="number" id="new-qty" placeholder="e.g. 750">
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end">
+            <button class="btn btn-primary" style="width:100%" onclick="addQtyOpt()">➕ Qty ઉમેરો</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== PREVIEW TAB ========== -->
+  <div id="tab-preview" class="section-hidden">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">👁️ WhatsApp Message Preview</span>
+        <button class="btn btn-ghost btn-sm" onclick="refreshPreview()">🔄 Refresh</button>
+      </div>
+      <div class="card-body">
+        <div class="preview-label">Sample Order Message (customer send કરે ત્યારે)</div>
+        <div class="preview-box" id="preview-box"></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:20px">
+      <button class="btn btn-wa" style="font-size:15px;padding:14px 32px" onclick="exportForm()">
+        ⬇️ Updated Order Form Download કરો
+      </button>
+      <p style="font-size:12px;color:var(--muted);margin-top:10px">Download કરો → Customer ને share કરો</p>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DEFAULT DATA =====
+let DATA = {
+  bizName: 'AquaFresh Sea Foods',
+  waNumber: '919876543210',
+  city: 'Veraval, Gujarat',
+  welcomeMsg: '🙏 નમસ્તે! AquaFresh Sea Foods માં આપનું સ્વાગત છે!\n\nનીચે form ભરો અને "WhatsApp Order મોકલો" button દબાવો!',
+  cleanCharge: 30,
+  filletCharge: 80,
+  deliveryCharge: 0,
+  showClean: true,
+  showCut: true,
+  showUpi: true,
+  showNote: true,
+  slots: ['સવારે 7–9','સવારે 9–11','બપોરે 12–2','સાંજે 5–7'],
+  qtyOpts: [250, 500, 1000, 2000, 5000],
+  products: {
+    fish: [
+      {name:'Pomfret White (સફેદ પાપલેટ)',price:900},
+      {name:'Pomfret Black (કાળો પાપલેટ)',price:600},
+      {name:'Surmai / King Fish (સૂરમઈ)',price:700},
+      {name:'Rohu (રોહુ)',price:200},
+      {name:'Katla (કટલા)',price:220},
+      {name:'Bangda / Mackerel (બાંગડો)',price:250},
+      {name:'Bombil / Bombay Duck (બોંબીલ)',price:180},
+      {name:'Tuna (ટ્યૂના)',price:350}
+    ],
+    prawn: [
+      {name:'Small Prawns (નાની ઝીંગા)',price:250},
+      {name:'Medium Prawns (મધ્યમ ઝીંગા)',price:400},
+      {name:'Jumbo Prawns (મોટી ઝીંગા)',price:700},
+      {name:'Tiger Prawns (ટાઇગર ઝીંગા)',price:900},
+      {name:'Peeled & Deveined Prawns',price:600}
+    ],
+    crab: [
+      {name:'Normal Crab (સામાન્ય)',price:300},
+      {name:'Mud Crab (ચૂર્ણ)',price:600},
+      {name:'Live Crab (જીવતો)',price:800}
+    ],
+    other: [
+      {name:'Squid / Calamari (સ્ક્વિડ)',price:500},
+      {name:'Dry Fish Bombil (સૂકો બોંબીલ)',price:350},
+      {name:'Dry Prawns (સૂકી ઝીંગા)',price:400},
+      {name:'Clams / Shellfish',price:250}
+    ]
+  }
+};
+
+const CAT_INFO = {
+  fish:  {label:'🐟 Fish (માછલી)',   badge:'cat-fish'},
+  prawn: {label:'🍤 Prawns (ઝીંગા)', badge:'cat-prawn'},
+  crab:  {label:'🦀 Crabs (કાંકડો)', badge:'cat-crab'},
+  other: {label:'🦑 Other Seafood',  badge:'cat-other'}
+};
+
+// load from localStorage if exists
+function loadData(){
+  const saved = localStorage.getItem('aquafresh_admin');
+  if(saved) try{ DATA = JSON.parse(saved); }catch(e){}
+}
+function saveData(){
+  localStorage.setItem('aquafresh_admin', JSON.stringify(DATA));
+}
+
+// ===== TABS =====
+function showTab(name, el){
+  ['products','settings','delivery','preview'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.add('section-hidden');
+  });
+  document.getElementById('tab-'+name).classList.remove('section-hidden');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  if(name==='preview') refreshPreview();
+}
+
+// ===== TOAST =====
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ===== PRODUCTS =====
+function renderProducts(){
+  const area = document.getElementById('products-area');
+  let total=0;
+  let html='';
+  for(const [cat,info] of Object.entries(CAT_INFO)){
+    const prods = DATA.products[cat];
+    total+=prods.length;
+    html+=`<div class="card cat-section">
+      <div class="card-head">
+        <span class="card-title">${info.label} <span class="cat-count">${prods.length}</span></span>
+      </div>
+      <div style="overflow-x:auto">
+      <table class="prod-table">
+        <thead><tr>
+          <th style="width:50%">Product Name</th>
+          <th>Price (₹/kg)</th>
+          <th style="text-align:right">Actions</th>
+        </tr></thead>
+        <tbody>
+          ${prods.map((p,i)=>`
+          <tr>
+            <td>
+              <span class="cat-badge ${info.badge}">${info.label.split(' ')[0]}</span>
+              <span style="margin-left:8px">${p.name}</span>
+            </td>
+            <td>
+              <input class="price-input" type="number" value="${p.price}" min="1" max="9999"
+                onchange="updatePrice('${cat}',${i},this.value)"
+                onblur="updatePrice('${cat}',${i},this.value)">
+            </td>
+            <td style="text-align:right">
+              <button class="btn btn-danger btn-sm" onclick="deleteProduct('${cat}',${i})">🗑 Delete</button>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+      </div>
+    </div>`;
+  }
+  area.innerHTML = html;
+  document.getElementById('stat-products').textContent = total;
+}
+
+function showAddForm(){
+  document.getElementById('add-form-card').style.display='block';
+  document.getElementById('new-name').focus();
+}
+function hideAddForm(){
+  document.getElementById('add-form-card').style.display='none';
+  document.getElementById('new-name').value='';
+  document.getElementById('new-price').value='';
+}
+function addProduct(){
+  const cat = document.getElementById('new-cat').value;
+  const name = document.getElementById('new-name').value.trim();
+  const price = parseInt(document.getElementById('new-price').value);
+  if(!name){toast('⚠️ Product name ભરો!');return;}
+  if(!price||price<1){toast('⚠️ Price ભરો!');return;}
+  DATA.products[cat].push({name,price});
+  saveData();renderProducts();hideAddForm();
+  toast('✅ Product ઉમેરાઈ ગયો!');
+}
+function deleteProduct(cat,idx){
+  if(!confirm('આ product delete કરવો?')) return;
+  DATA.products[cat].splice(idx,1);
+  saveData();renderProducts();
+  toast('🗑 Product delete થઈ ગયો!');
+}
+function updatePrice(cat,idx,val){
+  const v=parseInt(val);
+  if(v>0) DATA.products[cat][idx].price=v;
+  saveData();
+  toast('💾 Price update!');
+}
+
+// ===== SETTINGS =====
+function saveSettings(){
+  DATA.bizName = document.getElementById('biz-name').value;
+  const wa = document.getElementById('wa-number').value.replace(/\D/g,'');
+  if(wa.length!==10){toast('⚠️ 10 digit WhatsApp number ભરો!');return;}
+  DATA.waNumber = '91'+wa;
+  DATA.city = document.getElementById('biz-city').value;
+  DATA.welcomeMsg = document.getElementById('welcome-msg').value;
+  saveData();toast('✅ Settings save!');
+}
+function saveCharges(){
+  DATA.cleanCharge = parseInt(document.getElementById('clean-charge').value)||0;
+  DATA.filletCharge = parseInt(document.getElementById('fillet-charge').value)||0;
+  DATA.deliveryCharge = parseInt(document.getElementById('delivery-charge').value)||0;
+  saveData();toast('✅ Charges save!');
+}
+function toggleSw(el){
+  el.classList.toggle('on');
+  const id=el.id;
+  const map={
+    'tog-clean':'showClean','tog-cut':'showCut',
+    'tog-upi':'showUpi','tog-note':'showNote'
+  };
+  if(map[id]) DATA[map[id]]=el.classList.contains('on');
+  saveData();
+}
+
+// ===== DELIVERY SLOTS =====
+function renderSlots(){
+  const w=document.getElementById('slots-wrap');
+  w.innerHTML=DATA.slots.map((s,i)=>`
+    <span class="slot-chip">
+      ⏰ ${s}
+      <button class="del" onclick="removeSlot(${i})">✕</button>
+    </span>`).join('');
+  document.getElementById('stat-slots').textContent=DATA.slots.length;
+}
+function addSlot(){
+  const v=document.getElementById('new-slot').value.trim();
+  if(!v){toast('⚠️ Slot name ભરો!');return;}
+  DATA.slots.push(v);
+  document.getElementById('new-slot').value='';
+  saveData();renderSlots();toast('✅ Slot ઉમેરાઈ ગ!');
+}
+function removeSlot(i){
+  DATA.slots.splice(i,1);saveData();renderSlots();toast('🗑 Slot remove!');
+}
+
+// ===== QTY OPTIONS =====
+function renderQtyOpts(){
+  const w=document.getElementById('qty-opts-wrap');
+  w.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:8px">'+
+    DATA.qtyOpts.map((q,i)=>`
+      <span class="slot-chip">
+        ${q>=1000?q/1000+'kg':q+'g'}
+        <button class="del" onclick="removeQty(${i})">✕</button>
+      </span>`).join('')+
+  '</div>';
+}
+function addQtyOpt(){
+  const v=parseInt(document.getElementById('new-qty').value);
+  if(!v||v<1){toast('⚠️ Quantity ભરો (grams ma)!');return;}
+  if(DATA.qtyOpts.includes(v)){toast('⚠️ Already exist!');return;}
+  DATA.qtyOpts.push(v);DATA.qtyOpts.sort((a,b)=>a-b);
+  document.getElementById('new-qty').value='';
+  saveData();renderQtyOpts();toast('✅ Qty ઉમેરાઈ ગ!');
+}
+function removeQty(i){
+  if(DATA.qtyOpts.length<=1){toast('⚠️ ઓછામાં ઓછો 1 qty option જોઈએ!');return;}
+  DATA.qtyOpts.splice(i,1);saveData();renderQtyOpts();toast('🗑 Qty remove!');
+}
+
+// ===== PREVIEW =====
+function refreshPreview(){
+  const orderId='AF'+Math.floor(1000+Math.random()*9000);
+  const sampleItems=[];
+  for(const cat of Object.values(DATA.products)){
+    if(cat.length>0) sampleItems.push(cat[0]);
+    if(sampleItems.length>=2) break;
+  }
+  const itemLines=sampleItems.map((p,i)=>`   ${i+1}. ${p.name}\n      ↳ 500g × ₹${p.price}/kg = ₹${Math.round(p.price*0.5)}`).join('\n');
+  const total=sampleItems.reduce((s,p)=>s+Math.round(p.price*0.5),0)+DATA.cleanCharge;
+  const msg=`🐟 *SEAFOOD ORDER — ${DATA.bizName}*
+━━━━━━━━━━━━━━━━━━━━
+🆔 Order ID: *${orderId}*
+📅 Date: ${new Date().toLocaleDateString('gu-IN')}
+
+👤 *Customer:*
+   • Name: Ramesh Patel
+   • Mobile: 9876543210
+   • Address: Plot 5, Station Road, Veraval
+   • Delivery: ${DATA.slots[0]||'સવારે 7-9'}
+
+🛒 *Items:*
+${itemLines}
+
+🧼 Cleaning: હા (Yes) +₹${DATA.cleanCharge}/kg
+🔪 Cut Type: Curry Cut
+💰 Payment: Cash on Delivery
+━━━━━━━━━━━━━━━━━━━━
+💵 *Total: ₹${total}*
+
+_${DATA.bizName}, ${DATA.city} 🌊_
+_Fresh Guarantee | Same Day Delivery_`;
+  document.getElementById('preview-box').textContent=msg;
+}
+
+// ===== EXPORT FORM =====
+function exportForm(){
+  // Build products JS object from DATA
+  const prodObj={};
+  for(const[cat,info] of Object.entries(CAT_INFO)){
+    const prods=DATA.products[cat];
+    if(prods.length>0){
+      prodObj[info.label]={};
+      prods.forEach(p=>{ prodObj[info.label][p.name]=p.price; });
+    }
+  }
+
+  const slotsOptions=DATA.slots.map(s=>`<option>${s}</option>`).join('\n            ');
+  const qtyOptions=DATA.qtyOpts.map((q,i)=>{
+    const label=q>=1000?q/1000+'kg':q+'g';
+    const sel=(q===500)?' selected':'';
+    return `<option value="${q}"${sel}>${label}</option>`;
+  }).join('\n          ');
+
+  const showClean=DATA.showClean;
+  const showCut=DATA.showCut;
+  const showUpi=DATA.showUpi;
+  const showNote=DATA.showNote;
+
+  const html=`<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${DATA.bizName} — Order Form</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--green:#075E54;--green2:#128C7E;--wa:#25D366;--bg:#ECE5DD;--white:#fff;--text:#1a1a1a;--muted:#666;--border:#d1d5db;--radius:12px;--radius-sm:8px}
+body{font-family:'Poppins',sans-serif;background:var(--bg);min-height:100vh;padding:0}
+.header{background:var(--green);padding:16px 20px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+.ha{width:48px;height:48px;border-radius:50%;background:var(--wa);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.hi h1{font-size:17px;font-weight:600;color:#fff;line-height:1.2}
+.hi p{font-size:12px;color:#a8f0c6}
+.chat-wrap{max-width:500px;margin:0 auto;padding:20px 16px 100px}
+.bubble{background:var(--white);border-radius:0 var(--radius) var(--radius) var(--radius);padding:14px 16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.1);font-size:14px;color:var(--text);line-height:1.6;position:relative}
+.bubble::before{content:'';position:absolute;top:0;left:-8px;border:8px solid transparent;border-right-color:var(--white);border-top-color:var(--white)}
+.bubble-time{font-size:11px;color:var(--muted);text-align:right;margin-top:4px}
+.form-card{background:var(--white);border-radius:var(--radius);overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.1);margin-bottom:16px}
+.form-section{padding:16px 18px;border-bottom:1px solid #f0f0f0}
+.form-section:last-child{border-bottom:none}
+.sh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--green);margin-bottom:12px;text-transform:uppercase;letter-spacing:.4px}
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-family:'Poppins',sans-serif;color:var(--text);background:#fff;transition:border-color .2s;-webkit-appearance:none;appearance:none}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--green2);box-shadow:0 0 0 3px rgba(18,140,126,.1)}
+.field textarea{resize:vertical;min-height:70px;line-height:1.5}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ib{background:#f8fffe;border:1.5px solid #e0f2ef;border-radius:var(--radius-sm);padding:12px;margin-bottom:10px}
+.ih{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.inum{font-size:12px;font-weight:600;color:var(--green);background:#e0f7f4;padding:2px 10px;border-radius:100px}
+.rbtn{font-size:12px;color:#dc2626;background:none;border:none;cursor:pointer;font-family:'Poppins',sans-serif;padding:4px 8px;border-radius:6px}
+.rbtn:hover{background:#fee2e2}
+.igrid{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end}
+.ipt{background:var(--green);color:#fff;font-size:13px;font-weight:600;padding:10px 12px;border-radius:var(--radius-sm);white-space:nowrap;min-width:70px;text-align:center}
+.add-btn{width:100%;padding:11px;background:none;border:1.5px dashed #9ac8c4;border-radius:var(--radius-sm);font-size:14px;color:var(--green2);font-weight:500;font-family:'Poppins',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.add-btn:hover{background:#e0f7f4}
+.tg{display:flex;gap:8px;flex-wrap:wrap}
+.tb{padding:8px 16px;border:1.5px solid var(--border);border-radius:100px;font-size:13px;font-family:'Poppins',sans-serif;cursor:pointer;background:#fff;color:var(--text);transition:all .2s;font-weight:500}
+.tb.active{background:var(--green);border-color:var(--green);color:#fff}
+.tb.active-wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.total-bar{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.tl{font-size:14px;opacity:.9}
+.ta{font-size:22px;font-weight:700}
+.ts{font-size:11px;opacity:.75;margin-top:2px}
+.send-wrap{position:fixed;bottom:0;left:0;right:0;padding:16px;background:rgba(236,229,221,.95);backdrop-filter:blur(8px);box-shadow:0 -2px 10px rgba(0,0,0,.1)}
+.send-btn{width:100%;max-width:500px;display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto;padding:16px;background:var(--wa);color:#fff;border:none;border-radius:var(--radius);font-size:16px;font-weight:600;font-family:'Poppins',sans-serif;cursor:pointer;box-shadow:0 4px 15px rgba(37,211,102,.4);transition:all .2s}
+.send-btn:hover{background:#22c55e;transform:translateY(-1px)}
+.send-btn:active{transform:scale(.98)}
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-20px);background:#1a1a1a;color:#fff;padding:10px 20px;border-radius:100px;font-size:13px;white-space:nowrap;opacity:0;transition:all .3s;z-index:999;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="ha">🐟</div>
+  <div class="hi">
+    <h1>${DATA.bizName}</h1>
+    <p>🟢 Online Order Form — ${DATA.city}</p>
+  </div>
+</div>
+<div class="chat-wrap">
+  <div class="bubble">
+    ${DATA.welcomeMsg.replace(/\n/g,'<br>')}
+    <br><br>✅ Same Day Fresh Delivery &nbsp;|&nbsp; ✅ Cleaned & Cut Available
+    <div class="bubble-time">${DATA.city} 🌊</div>
+  </div>
+  <div class="form-card">
+    <div class="form-section">
+      <div class="sh">👤 Customer Details</div>
+      <div class="field"><label>પૂરું નામ (Full Name) *</label><input type="text" id="cname" placeholder="Ramesh Patel"></div>
+      <div class="row2">
+        <div class="field"><label>મોબાઇલ (Mobile) *</label><input type="tel" id="cphone" placeholder="9876543210" maxlength="10"></div>
+        <div class="field"><label>ડિલિવરી સમય *</label>
+          <select id="dtime">
+            ${slotsOptions}
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>ડિલિવરી સરનામું (Address) *</label><input type="text" id="caddr" placeholder="ઘર નં, ગલી, Veraval"></div>
+    </div>
+    <div class="form-section">
+      <div class="sh">🛒 Order Items</div>
+      <div id="items-list"></div>
+      <button class="add-btn" onclick="addItem()">➕ Item ઉમેરો (Add Item)</button>
+    </div>
+    ${showClean||showCut?`<div class="form-section">
+      <div class="sh">🧼 Cleaning & Cut</div>
+      ${showClean?`<div class="field"><label>સફાઈ જોઈએ? (Cleaning?)</label>
+        <div class="tg" id="clean-grp">
+          <button class="tb active-wa" onclick="setT('clean-grp',this,'c')">✅ હા (Yes) +₹${DATA.cleanCharge}/kg</button>
+          <button class="tb" onclick="setT('clean-grp',this,'c')">❌ ના (No)</button>
+        </div></div>`:''}
+      ${showCut?`<div class="field" style="margin-top:12px"><label>Cut Type</label>
+        <div class="tg" id="cut-grp">
+          <button class="tb active" onclick="setT('cut-grp',this,'t')">🐟 Whole</button>
+          <button class="tb" onclick="setT('cut-grp',this,'t')">🔪 Curry Cut</button>
+          <button class="tb" onclick="setT('cut-grp',this,'t')">🥩 Fillet +₹${DATA.filletCharge}/kg</button>
+        </div></div>`:''}
+    </div>`:''}
+    <div class="form-section">
+      <div class="sh">💰 Payment</div>
+      <div class="tg" id="pay-grp">
+        <button class="tb active" onclick="setT('pay-grp',this,'t')">💵 Cash on Delivery</button>
+        ${showUpi?`<button class="tb" onclick="setT('pay-grp',this,'t')">📲 UPI / Online</button>`:''}
+      </div>
+    </div>
+    ${showNote?`<div class="form-section">
+      <div class="sh">📝 Special Instructions</div>
+      <div class="field"><textarea id="note" placeholder="કોઈ ખાસ સૂચના..."></textarea></div>
+    </div>`:''}
+    <div class="total-bar">
+      <div><div class="tl">અંદાજિત Total</div><div class="ts" id="tsub">— items + charges —</div></div>
+      <div class="ta" id="total-disp">₹0</div>
+    </div>
+  </div>
+</div>
+<div class="send-wrap">
+  <button class="send-btn" onclick="sendOrder()">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.989.584 3.842 1.592 5.4L2 22l4.755-1.558A9.953 9.953 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18a7.952 7.952 0 01-4.338-1.285l-.31-.185-3.219 1.054 1.079-3.127-.202-.321A7.944 7.944 0 014 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8-8 8z"/></svg>
+    WhatsApp Order મોકલો
+  </button>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const PRODUCTS=${JSON.stringify(prodObj)};
+const CLEAN_CHARGE=${DATA.cleanCharge};
+const FILLET_CHARGE=${DATA.filletCharge};
+const DELIVERY_CHARGE=${DATA.deliveryCharge};
+const WA_NUMBER='${DATA.waNumber}';
+const BIZ_NAME='${DATA.bizName}';
+const BIZ_CITY='${DATA.city}';
+let items=[],itemCount=0;
+function buildOptions(){
+  let h='<option value="">-- Item પસંદ કરો --</option>';
+  for(const[cat,prods] of Object.entries(PRODUCTS)){
+    h+=\`<optgroup label="\${cat}">\`;
+    for(const[name,price] of Object.entries(prods)){
+      h+=\`<option value="\${name}|||\${price}">\${name} — ₹\${price}/kg</option>\`;
+    }
+    h+='</optgroup>';
+  }
+  return h;
+}
+function addItem(){
+  itemCount++;const id=itemCount;items.push({id,prod:'',price:0,qty:500});render();
+}
+function removeItem(id){items=items.filter(i=>i.id!==id);render();}
+function render(){
+  const el=document.getElementById('items-list');
+  if(!items.length){el.innerHTML='';updateTotal();return;}
+  const ss='padding:10px 12px;border:1.5px solid #d1d5db;border-radius:8px;font-size:13px;width:100%;-webkit-appearance:none;appearance:none;background:#fff url(\\'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%278%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27M1 1l5 5 5-5%27 stroke=%27%23666%27 stroke-width=%271.5%27 fill=%27none%27 stroke-linecap=%27round%27/%3E%3C/svg%3E\\') no-repeat right 10px center;padding-right:28px;color:#1a1a1a;font-family:Poppins,sans-serif';
+  el.innerHTML=items.map((it,idx)=>\`<div class="ib"><div class="ih"><span class="inum">Item \${idx+1}</span><button class="rbtn" onclick="removeItem(\${it.id})">✕ Remove</button></div><div class="igrid"><select style="\${ss};font-size:12px" onchange="setProd(\${it.id},this.value)">\${buildOptions()}</select><select style="\${ss};width:90px" onchange="setQty(\${it.id},this.value)"><option value="250">250g</option><option value="500" selected>500g</option><option value="1000">1 kg</option><option value="2000">2 kg</option><option value="5000">5 kg</option></select><div class="ipt">₹<span id="ip-\${it.id}">0</span></div></div></div>\`).join('');
+  updateTotal();
+}
+function setProd(id,val){const it=items.find(i=>i.id===id);if(!it)return;if(!val){it.prod='';it.price=0;}else{const p=val.split('|||');it.prod=p[0];it.price=parseInt(p[1]);}cp(it);updateTotal();}
+function setQty(id,val){const it=items.find(i=>i.id===id);if(it){it.qty=parseInt(val);cp(it);updateTotal();}}
+function cp(it){const el=document.getElementById('ip-'+it.id);if(el)el.textContent=Math.round(it.price*(it.qty/1000));}
+function gat(gid){const g=document.getElementById(gid);if(!g)return'';const a=g.querySelector('.active,.active-wa');return a?a.textContent.trim():'';}
+function updateTotal(){
+  const base=items.reduce((s,it)=>s+Math.round(it.price*(it.qty/1000)),0);
+  const tqkg=items.reduce((s,it)=>s+(it.qty/1000),0);
+  let extra=0;const notes=[];
+  const ct=gat('clean-grp');const ft=gat('cut-grp');
+  if(ct&&(ct.includes('Yes')||ct.includes('હા'))){extra+=Math.round(CLEAN_CHARGE*tqkg);notes.push('Cleaning ₹'+Math.round(CLEAN_CHARGE*tqkg));}
+  if(ft&&ft.includes('Fillet')){extra+=Math.round(FILLET_CHARGE*tqkg);notes.push('Fillet ₹'+Math.round(FILLET_CHARGE*tqkg));}
+  if(DELIVERY_CHARGE>0){extra+=DELIVERY_CHARGE;notes.push('Delivery ₹'+DELIVERY_CHARGE);}
+  document.getElementById('total-disp').textContent='₹'+(base+extra);
+  document.getElementById('tsub').textContent=notes.length?notes.join(' + '):'Base price';
+}
+function setT(gid,el,mode){
+  document.getElementById(gid).querySelectorAll('.tb').forEach(b=>b.classList.remove('active','active-wa'));
+  el.classList.add(mode==='c'?'active-wa':'active');
+  updateTotal();
+}
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+function sendOrder(){
+  const name=document.getElementById('cname').value.trim();
+  const phone=document.getElementById('cphone').value.trim();
+  const addr=document.getElementById('caddr').value.trim();
+  const dtime=document.getElementById('dtime').value;
+  const note=document.getElementById('note')?.value.trim()||'';
+  if(!name){showToast('⚠️ નામ ભરો!');return;}
+  if(!phone||phone.length<10){showToast('⚠️ સાચો મોબાઇલ ભરો!');return;}
+  if(!addr){showToast('⚠️ સરનામું ભરો!');return;}
+  const vi=items.filter(i=>i.prod);
+  if(!vi.length){showToast('⚠️ Item પસંდ કરો!');return;}
+  const oid='AF'+Math.floor(1000+Math.random()*9000);
+  const il=vi.map((it,i)=>{const q=it.qty>=1000?it.qty/1000+'kg':it.qty+'g';return\`   \${i+1}. \${it.prod}\\n      ↳ \${q} × ₹\${it.price}/kg = ₹\${Math.round(it.price*(it.qty/1000))}\`;}).join('\\n');
+  const ct=gat('clean-grp')||'';const ft=gat('cut-grp')||'';const pt=gat('pay-grp')||'';
+  const total=document.getElementById('total-disp').textContent;
+  const msg=\`🐟 *SEAFOOD ORDER — \${BIZ_NAME}*\\n━━━━━━━━━━━━━━━━━━━━\\n🆔 Order ID: *\${oid}*\\n📅 Date: \${new Date().toLocaleDateString('gu-IN')}\\n\\n👤 *Customer:*\\n   • Name: \${name}\\n   • Mobile: \${phone}\\n   • Address: \${addr}\\n   • Delivery: \${dtime}\\n\\n🛒 *Items:*\\n\${il}\\n\\n🧼 Cleaning: \${ct}\\n🔪 Cut: \${ft}\\n💰 Payment: \${pt}\${note?'\\n📝 Note: '+note:''}\\n━━━━━━━━━━━━━━━━━━━━\\n💵 *Total: \${total}*\\n\\n_\${BIZ_NAME}, \${BIZ_CITY} 🌊_\\n_Fresh Guarantee | Same Day Delivery_\`;
+  window.open(\`https://wa.me/\${WA_NUMBER}?text=\${encodeURIComponent(msg)}\`,'_blank');
+}
+addItem();
+<\/script>
+</body>
+</html>`;
+
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='aquafresh_order_form.html';
+  a.click();
+  toast('✅ Updated Order Form download started!');
+}
+
+// ===== LOAD SETTINGS INTO FIELDS =====
+function loadSettingsUI(){
+  document.getElementById('biz-name').value=DATA.bizName;
+  document.getElementById('wa-number').value=DATA.waNumber.replace('91','');
+  document.getElementById('biz-city').value=DATA.city;
+  document.getElementById('welcome-msg').value=DATA.welcomeMsg;
+  document.getElementById('clean-charge').value=DATA.cleanCharge;
+  document.getElementById('fillet-charge').value=DATA.filletCharge;
+  document.getElementById('delivery-charge').value=DATA.deliveryCharge;
+  const togMap={
+    'tog-clean':DATA.showClean,'tog-cut':DATA.showCut,
+    'tog-upi':DATA.showUpi,'tog-note':DATA.showNote
+  };
+  for(const[id,val] of Object.entries(togMap)){
+    const el=document.getElementById(id);
+    if(val) el.classList.add('on'); else el.classList.remove('on');
+  }
+}
+
+// ===== INIT =====
+loadData();
+renderProducts();
+renderSlots();
+renderQtyOpts();
+loadSettingsUI();
+refreshPreview();
+</script>
+</body>
+</html>`;
